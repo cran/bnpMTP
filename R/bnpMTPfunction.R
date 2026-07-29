@@ -2,7 +2,7 @@
 #'
 #' Given inputs of *p*-values `p` from `m = length(p)` hypothesis tests and their error rates `alpha`, this `R` package function `bnpMTP()` performs sensitivity analysis and uncertainty quantification for Multiple Testing Procedures (MTPs) based on a mixture of Dirichlet process (DP) prior distribution (Ferguson, 1973) supporting all MTPs providing Family-wise Error Rate (FWER) or False Discovery Rate (FDR) control for *p*-values with arbitrary dependencies, e.g., due to tests performed on shared data and/or correlated variables, etc. From such an analysis, `bnpMTP()` outputs the distribution of the number of significant *p*-values (discoveries); and a *p*-value from a global joint test of all `m`  null hypotheses, based on the probability of significance (discovery) for each *p*-value.\cr 
 #' The DP-MTP sensitivity analysis method can analyze a large number of *p*-values obtained from any mix of null hypothesis testing procedures, including one-sample and/or multi-sample tests of: location, scale, higher moments, distribution, or symmetry; correlation, association, regression coefficients, odds ratios; change-points; runs; networks; classification; clustering; posterior distributions; model fit; outlyingness; and/or continuous hypothesis tests (e.g., performed on a realization of a random field); among other tests. Also, this sensitivity analysis method handles *p*-values from traditional offline testing; and from *online testing* performed on a stream of null hypotheses arriving one-by-one (or in blocks) over time (or asynchronously), where each test is based only on previous fixed test decisions and evidence against the current hypothesis, with unknown future data and total number of hypotheses being tested (potentially infinite) (Robertson, 2023).
-#' \cr In any case, the DP-MTP sensitivity analysis method assumes that each *p*-value follows a super-uniform distribution under the null hypothesis (i.e., either a Uniform(0,1) distribution under a calibrated test; or a stochastically larger distribution under a conservative test). More **Details** about this method are below (run `bnpMTP` in `R` console to view code) and provided by Karabatsos (2025).
+#' \cr In any case, the DP-MTP sensitivity analysis method assumes that each *p*-value follows a super-uniform distribution under the null hypothesis (i.e., either a Uniform(0,1) distribution under a calibrated test; or a stochastically larger distribution under a conservative test). More **Details** about this method are below (run `bnpMTP` in `R` console to view code) and provided by Karabatsos (2025, 2026).
 #' @usage bnpMTP( p = NULL , alpha = 0.05 , N = 1000 , mu = 1 )
 #' @param p A vector of *p*-values. They can have arbitrary dependence.
 #' @param alpha Scalar (default `alpha = 0.05`) or vector of Type I error probabilities specifying the error rate to be spent or invested (Foster & Stine, 2008) on each of the `m = length(p)` null hypothesis tests, with total error rate `sum(alpha)` such as `sum(alpha) = 0.05` (which can be less than the desired total error rate if input `p` excludes *p*-values from future online tests to be done later), as:\cr "Once we have spent this (total) error rate, it is gone" (Tukey, 1991, p.104).
@@ -16,6 +16,7 @@
 #' @return Output of the DP-MTP sensitivity analysis results, as a list containing the following objects:
 #' \item{r.hat_nu}{A vector of `N` samples of the number, `r.hat_nu`, of the smallest *p*-values (from input `p`) that are significant discoveries, based on `N` samples of the random probability measure `nu` defined on `[0, m]` for `m = length(p)` hypothesis tests, with `nu` assigned the mixture of DP prior distribution.}
 #' \item{Delta_nu.r,beta_nu.r}{Two `N`-by-`(m + 1)` matrices of `N` mixture of DP samples of the threshold function and the shape function for the sorted *p*-values (`sort(p)`) in `colnames(Delta_nu.r)` and `colnames(beta_nu.r)`, respectively. Using `I = cbind(1:N,r.hat_nu+1)`, the `N` samples of threshold `Delta_nu(r.hat_nu)` and shape `beta_nu(r.hat_nu)` are obtained from `Delta_nu.r[I]` and `beta_nu.r[I]`.}
+#' \item{M}{Corresponding vector of `N` samples of the precision parameter (`M`) of the Dirichlet process, drawn from the `Exponential(mu)` hyper-prior distribution.}
 #' \item{Table}{A `3`-by-`(m + 1)` matrix reporting the probability of significance (`PrSig.p`) for each of the `m = length(p)` total *p*-values in input `p` with respective error rate(s) `alpha`, based on the mixture DP prior. \cr For each ordered *p*-value `p_(r)` from `sort(p)`, the *probability of significance* is estimated by the proportion of `N` samples of `r.hat_nu` which satisfy inequality: \cr `p_(r) <= Delta_nu(r.hat_nu)`, for `r` = `1,...,m = length(p)`. \cr The last column of the output `Table` shows the prior predictive *p*-value from the global joint test that all `m = length(p)` null hypotheses are true; and their total spent error rate `sum(alpha)` and their `max(PrSig.p)`. This *p*-value equals:
 #' \cr `min(1 - PrSig.p) = 1 - max(PrSig.p)`
 #' \cr                  `=  mean(r.hat_nu == 0) = 1 - mean(r.hat_nu > 0)` 
@@ -46,7 +47,8 @@
 #' @references Foster, D., and Stine, R. (2008). Alpha-investing: A procedure for sequential control of expected false discoveries. *Journal of the Royal Statistical Society, Series B*, **70**, 429–444. <https://www.jstor.org/stable/20203833>
 #' @references Genovese, C., Roeder, K., and Wasserman, L. (2006). False discovery control with *p*-value weighting, *Biometrika*, **93**, 509–524. <https://www.jstor.org/stable/20441304>
 #' @references Javanmard, A., and Montanari, A. (2018). Online rules for control of false discovery rate and false discovery exceedance. *Annals of Statistics*, **46**, 526–554. <https://www.jstor.org/stable/26542797>
-#' @references Karabatsos, G. (2025). Bayesian nonparametric sensitivity analysis of multiple test procedures under dependence. *Biometrical Journal*. <https://arxiv.org/abs/2410.08080>. Paper presented in the *14th International Conference on Bayesian Nonparametrics* at UCLA on June 26, 2025.
+#' @references Karabatsos, G. (2025). Bayesian nonparametric sensitivity analysis of multiple test procedures under dependence. *Biometrical Journal*, **67**, no.6: e70101. \doi{10.1002/bimj.70101}. Paper presented in the *14th International Conference on Bayesian Nonparametrics* at UCLA on June 26, 2025.
+#' @references Karabatsos, G. (2026). Predictive power analysis of multiple test procedures under arbitrary dependence. *Stats*, **9**, no.3: 56. \doi{10.3390/stats9030056}
 #' @references Needleman, H., Gunnoe, C., Leviton, A., Reed, R., Presie, H., Maher, C., and Barret, P. (1979). Deficits in psychologic and classroom performance of children with elevated dentine lead levels. *New England Journal of Medicine*, **300**, 689–695. <https://www.nejm.org/doi/10.1056/NEJM197903293001301>
 #' @references Ramdas, A., Barber, R., Wainwright, M., and Jordan, M. (2019). A unified treatment of multiple testing with prior knowledge using the *p*-filter. *Annals of Statistics*, **47**, 2790–2821. <https://www.jstor.org/stable/26784046>
 #' @references Robertson, D., Wason, J., and Ramdas, A. (2023). Online multiple hypothesis testing. *Statistical Science*, **38**, 557–575. <https://pmc.ncbi.nlm.nih.gov/articles/PMC7615519/>
@@ -193,7 +195,8 @@ bnpMTP <- function( p = NULL , alpha = 0.05 , N = 1000 , mu = 1 ){
    		# Draw N samples of DP mass parameter M from the exponential(mu) hyper-prior distribution:
    		# [extra Nx - N samples used to handle NaNs in beta_nu.r columns caused by small M values producing underflow in rgamma()]
    		Nx               	= N + 100
-   		M                	= matrix( rexp( Nx , rate = mu) , nrow = 1 )[ rep(1, m),  ] # m by Nx matrix
+		M					= rexp( Nx , rate = mu )
+   		M                	= matrix( M , nrow = 1 )[ rep(1, m),  ] # m by Nx matrix
    		#
   		# Draw N corresponding samples of nu from DP(M, nu_0) prior distribution:
    		r                	= matrix( 1 : m, nrow = m, ncol = Nx) # m by Nx matrix (1 : m repeat within each column)
@@ -203,7 +206,9 @@ bnpMTP <- function( p = NULL , alpha = 0.05 , N = 1000 , mu = 1 ){
    		#
  	  	# Get corresponding N DP samples of shape function beta_nu.r values: 
    		beta_nu.r        	= gamrnd.mNx / matrix(colSums(gamrnd.mNx), nrow = 1)[rep(1 , m) ,  ] # m by Nx matrix
-   		beta_nu.r        	= ( beta_nu.r[ , apply(!is.na(beta_nu.r), 2, all) ] )[   , (1 : N) ] # m by N  matrix
+		not.is.na 			= apply( !is.na(beta_nu.r), 2, all )
+   		beta_nu.r        	= ( beta_nu.r[  , not.is.na ] )[ , (1 : N) ] # m by N  matrix
+		M 					= matrix(   M[ 1, not.is.na ] , nrow = 1 )[ , (1 : N) ] # vector list of length N
    		r                	= r[ , 1 : N ]	 # m by N matrix (1 : m repeat within each column)
    		# Below, beta_nu.r is m by N matrix of N DP random shape function integral evaluated over points 1 : m
   		beta_nu.r        	= apply( r * beta_nu.r , 2 , cumsum ) # N integrals from 0 to r for r = 1 : m
@@ -242,10 +247,9 @@ bnpMTP <- function( p = NULL , alpha = 0.05 , N = 1000 , mu = 1 ){
   	Table 					  	= round( cbind( rbind(  p                ,  alpha      , PrSig.p      ) , Global ) , 3 )
   	colnames(Table)   	   	= c    (                names(p)         ,                                Global.label )
   	rownames(Table)   	   	= c    (               'p-value'         , 'alpha'     , 'PrSig.p'    )
-  	names(r.hat_nu) 	    	= "r.hat_nu"
 	# Can get the N samples of DP random shape functions beta_nu(r.hat_nu) and thresholds Delta_nu(r.hat_nu), by:
 	# I = cbind(1:N, r.hat_nu + 1); beta_nu.r.hat = beta_nu.r[I]; Delta_nu.r.hat = Delta_nu.r[I]
-  	return( list( r.hat_nu = r.hat_nu , Delta_nu.r = Delta_nu.r , beta_nu.r = beta_nu.r , Table = Table ) )
+  	return( list( r.hat_nu = r.hat_nu , Delta_nu.r = Delta_nu.r , beta_nu.r = beta_nu.r , M = M , Table = Table ) )
   	#===============================================================================================================================
 }
 
